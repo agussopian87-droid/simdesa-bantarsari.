@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIMDESA Bantarsari V3 - Pelayanan Publik Digital Desa Bantarsari (Mode Simulasi)</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- QRCode.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            emerald: {
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            amber: {
+              500: '#f59e0b',
+              600: '#d97706',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Print Styling for Official Letter */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #printable-letter-area,
+      #printable-letter-area * {
+        visibility: visible !important;
+      }
+      #printable-letter-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 14mm 18mm !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        border: none !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Simulation Control Bar -->
+  <div class="bg-slate-900 text-white text-xs py-2 px-4 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-600 text-white font-bold tracking-wide">
+          <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i> MODE SIMULASI V3
+        </span>
+        <span class="text-slate-300 hidden sm:inline">Desa Bantarsari • Kec. Cijambe, Kab. Subang</span>
+        <span id="live-clock" class="font-mono text-amber-400 bg-slate-800 px-2 py-0.5 rounded"></span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button onclick="switchRoleWarga()" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold transition flex items-center gap-1 cursor-pointer">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i> One-Click Demo Warga
+        </button>
+        <button onclick="switchRoleAdminDirect()" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold transition flex items-center gap-1 cursor-pointer">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> One-Click Demo Admin
+        </button>
+        <button onclick="openResetModal()" class="px-2.5 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white font-semibold transition flex items-center gap-1 cursor-pointer">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Data Simulasi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <header class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-800 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3.5 cursor-pointer" onclick="switchTab('dashboard')">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500 text-emerald-950 flex items-center justify-center shadow-md shrink-0">
+            <i data-lucide="landmark" class="w-6 h-6 stroke-[2.2]"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none">SIMDESA BANTARSARI</h1>
+              <span class="text-[11px] font-bold bg-emerald-950/60 border border-emerald-400/30 text-amber-300 px-2 py-0.5 rounded-full">V3.0</span>
+            </div>
+            <p class="text-xs text-emerald-100 mt-1">Sistem Informasi Manajemen & Pelayanan Publik Digital • Kec. Cijambe, Kab. Subang</p>
+          </div>
+        </div>
+
+        <button onclick="toggleMobileNav()" class="lg:hidden p-2.5 rounded-xl bg-emerald-900/70 hover:bg-emerald-900 text-white" aria-label="Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Active Role Status & Login Modal Trigger -->
+      <div class="flex items-center justify-between lg:justify-end gap-3 bg-emerald-900/60 border border-emerald-500/30 px-3.5 py-2 rounded-2xl">
+        <div class="flex items-center gap-2.5">
+          <div id="header-role-icon" class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center shrink-0">
+            <i data-lucide="users" class="w-4 h-4"></i>
+          </div>
+          <div class="leading-tight">
+            <div class="text-[10px] uppercase tracking-wider text-emerald-200 font-semibold">Status Akses Aktif</div>
+            <div id="header-role-name" class="text-xs sm:text-sm font-bold text-white">Warga / Publik (Asep Saepulloh)</div>
+          </div>
+        </div>
+        <button onclick="openLoginModal()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shrink-0">
+          <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-300"></i> Ganti Akun / PIN
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav id="main-nav" class="hidden lg:block bg-emerald-900/80 border-t border-emerald-600/40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center gap-1 py-2 overflow-x-auto">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap bg-amber-600 text-white shadow">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Beranda
+        </button>
+        <button data-tab="surat" onclick="switchTab('surat')" class="nav-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap text-emerald-100 hover:bg-emerald-800">
+          <i data-lucide="file-signature" class="w-4 h-4"></i> Layanan Surat & QR
+          <span id="nav-badge-surat" class="ml-1 bg-amber-500 text-slate-950 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button data-tab="absensi" onclick="switchTab('absensi')" class="nav-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap text-emerald-100 hover:bg-emerald-800">
+          <i data-lucide="user-check" class="w-4 h-4"></i> Absensi Aparatur
+        </button>
+        <button data-tab="ronda" onclick="switchTab('ronda')" class="nav-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap text-emerald-100 hover:bg-emerald-800">
+          <i data-lucide="shield" class="w-4 h-4"></i> Jadwal Ronda
+        </button>
+        <button data-tab="buletin" onclick="switchTab('buletin')" class="nav-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap text-emerald-100 hover:bg-emerald-800">
+          <i data-lucide="newspaper" class="w-4 h-4"></i> Buletin & APBDes
+        </button>
+        <button data-tab="bansos" onclick="switchTab('bansos')" class="nav-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap text-emerald-100 hover:bg-emerald-800">
+          <i data-lucide="hand-heart" class="w-4 h-4"></i> Penerima Bansos
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== 1. BERANDA / DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-section space-y-6">
+      <!-- Hero Kiosk Banner -->
+      <div class="bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-800 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold mb-3">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Anjungan Pelayanan Mandiri Digital Desa Bantarsari
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Wilujeng Sumping di SIMDESA Bantarsari V3</h2>
+          <p class="text-emerald-100 text-sm sm:text-base mt-2 leading-relaxed">
+            Melayani seluruh masyarakat di <strong>9 RW, 23 RT, dan 14 Kampung</strong> Desa Bantarsari secara cepat, transparan, dan terintegrasi. Ajukan surat keterangan mandiri, pantau kehadiran perangkat desa, jadwal ronda malam, transparansi APBDes, hingga penyaluran bantuan sosial.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <button onclick="switchTab('surat')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-3 rounded-2xl text-sm transition shadow-md flex items-center gap-2 cursor-pointer">
+              <i data-lucide="file-plus-2" class="w-4 h-4"></i> Ajukan Surat Mandiri
+            </button>
+            <button onclick="switchTab('bansos')" class="bg-white/15 hover:bg-white/25 text-white border border-white/25 font-semibold px-5 py-3 rounded-2xl text-sm transition flex items-center gap-2 cursor-pointer">
+              <i data-lucide="search" class="w-4 h-4"></i> Cek Data Penerima Bansos
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Key Stats -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div onclick="switchTab('surat')" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-emerald-500 transition cursor-pointer">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Pengajuan Surat</span>
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <i data-lucide="file-check-2" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div id="dash-stat-surat" class="text-3xl font-extrabold text-slate-900 mt-3">0</div>
+          <p id="dash-stat-surat-sub" class="text-xs text-emerald-700 font-semibold mt-1">0 disetujui • 0 menunggu</p>
+        </div>
+
+        <div onclick="switchTab('absensi')" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-emerald-500 transition cursor-pointer">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Aparatur Hadir</span>
+            <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center">
+              <i data-lucide="user-check" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div id="dash-stat-aparatur" class="text-3xl font-extrabold text-slate-900 mt-3">0 / 0</div>
+          <p id="dash-stat-aparatur-sub" class="text-xs text-teal-700 font-semibold mt-1">Tingkat kehadiran 0%</p>
+        </div>
+
+        <div onclick="switchTab('ronda')" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-emerald-500 transition cursor-pointer">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Wilayah Administrasi</span>
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+              <i data-lucide="map-pinned" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="text-3xl font-extrabold text-slate-900 mt-3">9 RW / 23 RT</div>
+          <p class="text-xs text-amber-700 font-semibold mt-1">14 Kampung Aktif Siskamling</p>
+        </div>
+
+        <div onclick="switchTab('bansos')" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-emerald-500 transition cursor-pointer">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Penerima Bansos</span>
+            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center">
+              <i data-lucide="hand-heart" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div id="dash-stat-bansos" class="text-3xl font-extrabold text-slate-900 mt-3">0 KPM</div>
+          <p id="dash-stat-bansos-sub" class="text-xs text-rose-700 font-semibold mt-1">Transparan & terverifikasi</p>
+        </div>
+      </div>
+
+      <!-- Pintasan Layanan & Ekosistem Digital Bantarsari -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-6">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2 mb-4">
+              <i data-lucide="compass" class="w-5 h-5 text-emerald-700"></i> Pintasan Layanan Utama
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <button onclick="switchTab('surat')" class="flex items-start gap-3.5 p-4 rounded-2xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50/60 transition text-left cursor-pointer">
+                <div class="w-11 h-11 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0">
+                  <i data-lucide="file-signature" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">Layanan Surat & QR TTE</div>
+                  <p class="text-xs text-slate-500 mt-0.5">Pengajuan SKU, Domisili, SKTM, Pengantar KTP/KK & cetak PDF ber-QR.</p>
+                </div>
+              </button>
+
+              <button onclick="switchTab('absensi')" class="flex items-start gap-3.5 p-4 rounded-2xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50/60 transition text-left cursor-pointer">
+                <div class="w-11 h-11 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0">
+                  <i data-lucide="clock" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">Absensi Aparatur Real-Time</div>
+                  <p class="text-xs text-slate-500 mt-0.5">Cek kehadiran Kades, Sekdes, Kasi, Kaur, dan Kadus secara langsung.</p>
+                </div>
+              </button>
+
+              <button onclick="switchTab('ronda')" class="flex items-start gap-3.5 p-4 rounded-2xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50/60 transition text-left cursor-pointer">
+                <div class="w-11 h-11 rounded-xl bg-amber-600 text-white flex items-center justify-center shrink-0">
+                  <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">Jadwal Ronda & Siskamling</div>
+                  <p class="text-xs text-slate-500 mt-0.5">Filter jadwal jaga malam 14 kampung & kontak darurat Pos Kamling.</p>
+                </div>
+              </button>
+
+              <button onclick="switchTab('buletin')" class="flex items-start gap-3.5 p-4 rounded-2xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50/60 transition text-left cursor-pointer">
+                <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                  <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">Buletin & Transparansi APBDes</div>
+                  <p class="text-xs text-slate-500 mt-0.5">Info pembangunan, Musdes, serta realisasi anggaran desa TA 2026.</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Kartu Integrasi Ekosistem Desa -->
+          <div class="pt-5 border-t border-slate-100">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">Integrasi Ekosistem Digital Desa Bantarsari</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div onclick="showToast('SIM-POKTAN Tani Bantarsari: 8 Kelompok Tani aktif terdata untuk distribusi pupuk bersubsidi & panen padi.', 'info')" class="p-3.5 rounded-2xl bg-lime-50 border border-lime-200 hover:bg-lime-100/80 transition cursor-pointer">
+                <div class="w-8 h-8 rounded-lg bg-lime-600 text-white flex items-center justify-center mb-2">
+                  <i data-lucide="sprout" class="w-4 h-4"></i>
+                </div>
+                <div class="font-bold text-xs text-lime-950">SIM-POKTAN Tani</div>
+                <p class="text-[11px] text-lime-800 mt-0.5">Pertanian & Kelompok Tani</p>
+              </div>
+
+              <div onclick="showToast('Bank Sampah RT Bantarsari: 23 RT berpartisipasi dalam tabungan sampah terpilah ramah lingkungan.', 'info')" class="p-3.5 rounded-2xl bg-cyan-50 border border-cyan-200 hover:bg-cyan-100/80 transition cursor-pointer">
+                <div class="w-8 h-8 rounded-lg bg-cyan-600 text-white flex items-center justify-center mb-2">
+                  <i data-lucide="recycle" class="w-4 h-4"></i>
+                </div>
+                <div class="font-bold text-xs text-cyan-950">Bank Sampah RT</div>
+                <p class="text-[11px] text-cyan-800 mt-0.5">Kebersihan & Ekonomi Sirkular</p>
+              </div>
+
+              <div onclick="showToast('BUMDes Mandiri Bantarsari: Unit usaha air bersih SPAMDes, perdagangan hasil bumi, & agen PPOB warga.', 'info')" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 hover:bg-amber-100/80 transition cursor-pointer">
+                <div class="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center mb-2">
+                  <i data-lucide="store" class="w-4 h-4"></i>
+                </div>
+                <div class="font-bold text-xs text-amber-950">BUMDes Bantarsari</div>
+                <p class="text-[11px] text-amber-800 mt-0.5">Unit Usaha & Niaga Desa</p>
+              </div>
+
+              <div onclick="showToast('Bantarsari TV Info: Media informasi layar publik & siaran kegiatan desa di balai dan pos pelayanan.', 'info')" class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 hover:bg-purple-100/80 transition cursor-pointer">
+                <div class="w-8 h-8 rounded-lg bg-purple-600 text-white flex items-center justify-center mb-2">
+                  <i data-lucide="tv" class="w-4 h-4"></i>
+                </div>
+                <div class="font-bold text-xs text-purple-950">Bantarsari TV Info</div>
+                <p class="text-[11px] text-purple-800 mt-0.5">Kanal Informasi Publik</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Card: 14 Kampung & Profil Wilayah -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-extrabold text-slate-900">Profil Wilayah Desa</h3>
+              <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">Kode Pos 41286</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+              Desa Bantarsari terletak di Kecamatan Cijambe, Kabupaten Subang, dengan pembagian administratif <strong>9 Rukun Warga (RW)</strong> dan <strong>23 Rukun Tetangga (RT)</strong> yang tersebar di <strong>14 Kampung</strong>:
+            </p>
+            <div id="dashboard-kampung-badges" class="flex flex-wrap gap-1.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-100 bg-slate-50 p-3.5 rounded-2xl">
+            <div class="text-[11px] font-bold uppercase text-slate-400">Kantor Pemerintah Desa</div>
+            <div class="text-xs font-bold text-slate-800 mt-0.5">Jl. Raya Bantarsari No. 01, Kec. Cijambe</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Jam Layanan: Senin – Jumat (08.00 – 15.30 WIB)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. LAYANAN SURAT & QR ==================== -->
+    <section id="tab-surat" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Layanan Surat Menyurat Mandiri & Verifikasi QR</h2>
+          <p class="text-sm text-slate-600">Ajukan surat keterangan secara mandiri, verifikasi oleh Admin Desa, dan cetak surat resmi bertanda tangan elektronik.</p>
+        </div>
+        <div id="surat-role-banner" class="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold flex items-center gap-2">
+          <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+          <span>Klik <b>One-Click Demo Admin</b> di bar atas untuk menyetujui/menolak surat & menerbitkan TTE.</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Form Pengajuan (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm h-fit">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="file-pen-line" class="w-5 h-5 text-emerald-700"></i> Form Pengajuan Warga
+            </h3>
+            <button type="button" onclick="fillDemoSurat()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition flex items-center gap-1 cursor-pointer">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Isi Contoh Warga
+            </button>
+          </div>
+
+          <form id="form-surat" onsubmit="submitSurat(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Surat Keterangan *</label>
+              <select id="surat-jenis" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="Surat Keterangan Usaha (SKU)">Surat Keterangan Usaha (SKU)</option>
+                <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
+                <option value="Surat Keterangan Tidak Mampu (SKTM)">Surat Keterangan Tidak Mampu (SKTM)</option>
+                <option value="Surat Pengantar KTP/KK">Surat Pengantar KTP/KK</option>
+                <option value="Surat Keterangan Kelahiran/Kematian">Surat Keterangan Kelahiran/Kematian</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Pemohon *</label>
+              <input type="text" id="surat-nama" required placeholder="Contoh: Asep Saepulloh" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">NIK (16 Digit) *</label>
+                <input type="text" id="surat-nik" required maxlength="16" pattern="[0-9]{16}" placeholder="321304xxxxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tempat, Tanggal Lahir *</label>
+                <input type="text" id="surat-ttl" required placeholder="Subang, 14 Mei 1992" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Kampung *</label>
+                <select id="surat-kampung" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">RT / RW *</label>
+                <input type="text" id="surat-rtrw" required placeholder="RT 002 / RW 001" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp Aktif *</label>
+              <input type="tel" id="surat-wa" required placeholder="081234567890" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Keperluan Pengajuan *</label>
+              <textarea id="surat-keperluan" required rows="2" placeholder="Contoh: Persyaratan pengajuan KUR BRI / Administrasi Pendidikan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+            </div>
+
+            <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 px-4 rounded-xl text-sm transition shadow flex items-center justify-center gap-2 cursor-pointer">
+              <i data-lucide="send" class="w-4 h-4"></i> Kirim Pengajuan Surat
+            </button>
+          </form>
+        </div>
+
+        <!-- Riwayat & Verifikasi Surat (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="folder-check" class="w-5 h-5 text-emerald-700"></i> Daftar & Status Pengajuan Surat
+            </h3>
+            <select id="filter-surat-status" onchange="renderSuratList()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-slate-50">
+              <option value="ALL">Semua Status</option>
+              <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+              <option value="Disetujui & TTE Terbit">Disetujui & TTE Terbit</option>
+              <option value="Ditolak">Ditolak</option>
+            </select>
+          </div>
+
+          <div id="surat-list-container" class="space-y-3.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ABSENSI APARATUR DESA ==================== -->
+    <section id="tab-absensi" class="tab-section hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Absensi Aparatur Desa Real-Time</h2>
+          <p class="text-sm text-slate-600">Transparansi kehadiran & kedisiplinan perangkat Pemerintah Desa Bantarsari hari ini.</p>
+        </div>
+        <div class="bg-white px-5 py-3 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+          <div>
+            <div class="text-[11px] font-bold uppercase text-slate-400">Persentase Kedisiplinan</div>
+            <div id="absensi-rate-text" class="text-xl font-extrabold text-emerald-700">0%</div>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="trending-up" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+
+      <div id="aparatur-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== 4. JADWAL RONDA & SISKAMLING ==================== -->
+    <section id="tab-ronda" class="tab-section hidden space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Jadwal Ronda & Siskamling Terpadu</h2>
+          <p class="text-sm text-slate-600">Pengamanan lingkungan terpadu di 9 RW / 23 RT & 14 Kampung Desa Bantarsari.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-ronda-hari" onchange="renderRonda()" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-bold">
+            <option value="ALL">Semua Hari (Senin – Minggu)</option>
+            <option value="Senin">Senin</option>
+            <option value="Selasa">Selasa</option>
+            <option value="Rabu">Rabu</option>
+            <option value="Kamis">Kamis</option>
+            <option value="Jumat">Jumat</option>
+            <option value="Sabtu">Sabtu</option>
+            <option value="Minggu">Minggu</option>
+          </select>
+
+          <select id="filter-ronda-kampung" onchange="renderRonda()" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-bold">
+            <option value="ALL">Semua Kampung (14 Kampung)</option>
+          </select>
+
+          <button id="btn-add-ronda" onclick="openRondaModal()" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Jadwal Ronda
+          </button>
+        </div>
+      </div>
+
+      <!-- Posko Linmas Emergency Bar -->
+      <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+            <i data-lucide="phone-call" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-amber-400 uppercase">Kontak Darurat Keamanan & Satlinmas Desa Bantarsari</div>
+            <div class="text-xs sm:text-sm text-slate-300">Komandan Linmas: <b>Ujang Suryana (0813-2200-1199)</b> • Siaga 24 Jam</div>
+          </div>
+        </div>
+        <a href="https://wa.me/6281322001199?text=Halo%20Posko%20Linmas%20Desa%20Bantarsari,%20saya%20ingin%20melaporkan%20situasi%20keamanan%20lingkungan." target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shrink-0">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> Hubungi Linmas via WA
+        </a>
+      </div>
+
+      <div id="ronda-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== 5. BULETIN & TRANSPARANSI APBDES ==================== -->
+    <section id="tab-buletin" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Buletin Desa & Transparansi APBDes 2026</h2>
+          <p class="text-sm text-slate-600">Keterbukaan informasi realisasi anggaran desa dan berita kegiatan masyarakat Desa Bantarsari.</p>
+        </div>
+        <button id="btn-add-buletin" onclick="openBuletinModal()" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="plus" class="w-4 h-4"></i> Terbitkan Pengumuman
+        </button>
+      </div>
+
+      <!-- Visual Transparansi APBDes TA 2026 -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Infografis Keuangan Desa</span>
+            <h3 class="text-lg font-extrabold text-slate-900">Transparansi APBDes Bantarsari Tahun Anggaran 2026</h3>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-2xl">
+            <div class="text-[11px] font-bold text-emerald-800">Total Pendapatan Desa 2026</div>
+            <div class="text-lg font-extrabold text-emerald-950">Rp 1.895.400.000</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Bidang 1 -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="flex justify-between items-center text-xs font-bold mb-1.5">
+              <span class="text-slate-800">1. Penyelenggaraan Pemerintahan Desa</span>
+              <span class="text-emerald-700">Rp 542.000.000 (88%)</span>
+            </div>
+            <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+              <div class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: 88%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5">Siltap aparatur, operasional perkantoran, & digitalisasi SIMDESA V3.</p>
+          </div>
+
+          <!-- Bidang 2 -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="flex justify-between items-center text-xs font-bold mb-1.5">
+              <span class="text-slate-800">2. Pelaksanaan Pembangunan Desa</span>
+              <span class="text-amber-700">Rp 785.400.000 (82%)</span>
+            </div>
+            <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+              <div class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 82%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5">Rabat beton jalan lingkungan, saluran irigasi pertanian, & sarana Posyandu.</p>
+          </div>
+
+          <!-- Bidang 3 -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="flex justify-between items-center text-xs font-bold mb-1.5">
+              <span class="text-slate-800">3. Pembinaan Kemasyarakatan</span>
+              <span class="text-blue-700">Rp 218.000.000 (76%)</span>
+            </div>
+            <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+              <div class="bg-blue-600 h-full rounded-full transition-all duration-500" style="width: 76%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5">Pembinaan Linmas/Siskamling, Karang Taruna, PKK, & lembaga keagamaan.</p>
+          </div>
+
+          <!-- Bidang 4 -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="flex justify-between items-center text-xs font-bold mb-1.5">
+              <span class="text-slate-800">4. Pemberdayaan Masyarakat & BLT</span>
+              <span class="text-teal-700">Rp 350.000.000 (94%)</span>
+            </div>
+            <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+              <div class="bg-teal-600 h-full rounded-full transition-all duration-500" style="width: 94%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5">Ketahanan pangan nabati/hewani, pelatihan UMKM, & BLT Dana Desa.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Kategori Buletin -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="buletin-category-pills" class="flex flex-wrap gap-2">
+          <button onclick="setBuletinFilter('ALL')" data-cat="ALL" class="buletin-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white cursor-pointer">Semua Kategori</button>
+          <button onclick="setBuletinFilter('Pengumuman Resmi')" data-cat="Pengumuman Resmi" class="buletin-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer">Pengumuman Resmi</button>
+          <button onclick="setBuletinFilter('Pembangunan & Irigasi')" data-cat="Pembangunan & Irigasi" class="buletin-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer">Pembangunan & Irigasi</button>
+          <button onclick="setBuletinFilter('Sosial & Budaya')" data-cat="Sosial & Budaya" class="buletin-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer">Sosial & Budaya</button>
+          <button onclick="setBuletinFilter('Musyawarah Desa')" data-cat="Musyawarah Desa" class="buletin-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer">Musyawarah Desa</button>
+        </div>
+      </div>
+
+      <!-- Bulletin Grid -->
+      <div id="buletin-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== 6. DAFTAR PENERIMA BANSOS ==================== -->
+    <section id="tab-bansos" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Daftar Penerima Bansos (Cek Transparansi Bantuan)</h2>
+          <p class="text-sm text-slate-600">Pencarian penerima PKH, BPNT / Sembako, BLT Dana Desa, dan Bantuan Pangan Beras di Desa Bantarsari.</p>
+        </div>
+        <button id="btn-add-bansos" onclick="openBansosModal()" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="plus" class="w-4 h-4"></i> Tambah Penerima Bansos
+        </button>
+      </div>
+
+      <!-- Summary per Program -->
+      <div id="bansos-program-summary" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+          <input type="text" id="search-bansos" oninput="renderBansos()" placeholder="Cari nama warga, NIK, atau RT/RW..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+
+        <select id="filter-bansos-kampung" onchange="renderBansos()" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium">
+          <option value="ALL">Semua Kampung (14 Kampung)</option>
+        </select>
+
+        <select id="filter-bansos-jenis" onchange="renderBansos()" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium">
+          <option value="ALL">Semua Jenis Bantuan</option>
+          <option value="PKH">PKH (Program Keluarga Harapan)</option>
+          <option value="BPNT / Sembako">BPNT / Sembako</option>
+          <option value="BLT Dana Desa">BLT Dana Desa</option>
+          <option value="Bantuan Pangan Beras">Bantuan Pangan Beras</option>
+        </select>
+      </div>
+
+      <!-- Bansos Table -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-4">Nama Penerima & NIK (Privasi)</th>
+                <th class="py-3.5 px-4">Kampung / RT-RW</th>
+                <th class="py-3.5 px-4">Jenis Bantuan</th>
+                <th class="py-3.5 px-4">Periode</th>
+                <th class="py-3.5 px-4">Status Penyaluran</th>
+                <th id="th-bansos-aksi" class="py-3.5 px-4 hidden">Aksi Admin</th>
+              </tr>
+            </thead>
+            <tbody id="bansos-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 text-xs py-6 mt-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <div class="text-white font-bold text-sm">SIMDESA Bantarsari V3 — Mode Simulasi</div>
+        <p class="mt-0.5">Pemerintah Desa Bantarsari, Kecamatan Cijambe, Kabupaten Subang, Provinsi Jawa Barat 41286.</p>
+      </div>
+      <div class="text-center sm:text-right">
+        <p>Seluruh data simulasi tersimpan otomatis di browser (<code class="text-emerald-400">localStorage</code>).</p>
+        <p class="text-amber-400 font-semibold mt-0.5">PIN Admin Simulasi Default: 123456</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 1: Login Demo & Akun Simulasi Warga / Admin PIN -->
+  <div id="modal-login" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl my-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="user-cog" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">Login Simulasi & Pilihan Akun</h3>
+            <p class="text-xs text-slate-500">Pilih akun warga siap klik atau masuk sebagai Admin Desa</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-login')" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Akun Warga Siap Klik -->
+      <div>
+        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">1. Akun Simulasi Warga (Klik untuk Login)</div>
+        <div id="demo-citizen-accounts" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Login Admin PIN -->
+      <div class="pt-4 border-t border-slate-100">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">2. Login Aparatur / Admin Desa (PIN: 123456)</div>
+        <form onsubmit="submitAdminPin(event)" class="space-y-3">
+          <input type="password" id="login-admin-pin" maxlength="6" placeholder="Masukkan PIN 6 Digit (123456)" class="w-full text-center tracking-[0.4em] font-mono text-lg font-bold rounded-xl border border-slate-300 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <div class="flex gap-2">
+            <button type="button" onclick="switchRoleAdminDirect(); closeModal('modal-login');" class="flex-1 bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 rounded-xl text-xs transition cursor-pointer">
+              One-Click Demo Admin
+            </button>
+            <button type="submit" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs transition cursor-pointer">
+              Masuk dengan PIN
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Pratinjau & Cetak Surat Resmi + QR Code + TTE -->
+  <div id="modal-letter-preview" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden my-auto">
+      <!-- Action Header (No Print) -->
+      <div class="no-print bg-slate-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+          <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i> Pratinjau Dokumen Resmi & QR Verifikasi
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="letter-wa-btn" href="#" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Kirim Status via WhatsApp
+          </a>
+          <button onclick="window.print()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak / Simpan PDF
+          </button>
+          <button onclick="closeModal('modal-letter-preview')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
+            Tutup
+          </button>
+        </div>
+      </div>
+
+      <!-- Formal Official Letter Area -->
+      <div id="printable-letter-area" class="p-6 sm:p-10 bg-white text-slate-900 font-serif">
+        <!-- Kop Surat Resmi -->
+        <div class="flex flex-col sm:flex-row items-center gap-4 border-b-4 border-double border-slate-900 pb-4 text-center">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-slate-900 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 24 24" class="w-10 h-10 text-slate-900" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01M9 12h.01M15 12h.01"/>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <div class="text-sm sm:text-base font-bold tracking-wider uppercase">PEMERINTAH KABUPATEN SUBANG</div>
+            <div class="text-sm sm:text-base font-bold tracking-wider uppercase">KECAMATAN CIJAMBE</div>
+            <div class="text-lg sm:text-2xl font-extrabold tracking-widest uppercase mt-0.5">KEPALA DESA BANTARSARI</div>
+            <div class="text-[11px] sm:text-xs font-sans text-slate-700 mt-1">
+              Jl. Raya Bantarsari No. 01, Desa Bantarsari, Kec. Cijambe, Kab. Subang, Kode Pos 41286
+            </div>
+          </div>
+        </div>
+
+        <!-- Judul & Nomor Surat -->
+        <div class="text-center mt-6">
+          <h4 id="doc-judul" class="text-base sm:text-lg font-bold uppercase underline underline-offset-4">SURAT KETERANGAN USAHA (SKU)</h4>
+          <p id="doc-nomor" class="text-xs sm:text-sm font-sans mt-1">Nomor: 470 / 001 / Pemdes-Bts / XII / 2026</p>
+        </div>
+
+        <!-- Isi Surat Formal -->
+        <div class="mt-6 text-xs sm:text-sm leading-relaxed space-y-4">
+          <p>
+            Yang bertanda tangan di bawah ini Kepala Desa Bantarsari Kecamatan Cijambe Kabupaten Subang, menerangkan dengan sebenarnya bahwa:
+          </p>
+
+          <table class="w-full text-xs sm:text-sm">
+            <tr>
+              <td class="py-1 w-44">Nama Lengkap</td>
+              <td class="py-1 w-4">:</td>
+              <td id="doc-nama" class="py-1 font-bold uppercase"></td>
+            </tr>
+            <tr>
+              <td class="py-1">Nomor Induk Kependudukan</td>
+              <td class="py-1">:</td>
+              <td id="doc-nik" class="py-1 font-mono"></td>
+            </tr>
+            <tr>
+              <td class="py-1">Tempat, Tanggal Lahir</td>
+              <td class="py-1">:</td>
+              <td id="doc-ttl" class="py-1"></td>
+            </tr>
+            <tr>
+              <td class="py-1">Kewarganegaraan / Agama</td>
+              <td class="py-1">:</td>
+              <td class="py-1">Indonesia / Islam</td>
+            </tr>
+            <tr>
+              <td class="py-1 align-top">Alamat Tempat Tinggal</td>
+              <td class="py-1 align-top">:</td>
+              <td id="doc-alamat" class="py-1"></td>
+            </tr>
+            <tr>
+              <td class="py-1 align-top">Keperluan</td>
+              <td class="py-1 align-top">:</td>
+              <td id="doc-keperluan" class="py-1 font-semibold"></td>
+            </tr>
+          </table>
+
+          <p>
+            Berdasarkan data kependudukan dan surat pengantar Ketua RT/RW setempat, nama tersebut di atas benar merupakan penduduk Desa Bantarsari Kecamatan Cijambe Kabupaten Subang dan berkelakuan baik.
+          </p>
+          <p>
+            Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.
+          </p>
+        </div>
+
+        <!-- QR Code Verification & Stempel TTE -->
+        <div class="mt-8 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
+          <div class="flex items-center gap-3 p-3 rounded-xl border border-slate-300 bg-slate-50 font-sans">
+            <div id="doc-qrcode" class="bg-white p-1.5 rounded border border-slate-200 shrink-0"></div>
+            <div class="text-[11px] text-slate-700 max-w-[210px]">
+              <div class="font-bold text-slate-900">Verifikasi Keaslian Dokumen</div>
+              <div id="doc-kode-unik" class="font-mono text-emerald-700 font-bold mt-0.5"></div>
+              <p class="mt-1 leading-tight">Pindai QR Code ini untuk mengecek keabsahan surat pada portal SIMDESA Bantarsari V3.</p>
+            </div>
+          </div>
+
+          <div class="text-center sm:text-right text-xs sm:text-sm min-w-[230px]">
+            <div id="doc-tanggal">Bantarsari, 02 Desember 2026</div>
+            <div class="font-bold mt-0.5">Kepala Desa Bantarsari</div>
+            <div id="doc-tte-stamp" class="my-3 inline-block px-3 py-1.5 rounded-lg border-2 border-emerald-700 bg-emerald-50 text-emerald-900 font-sans text-[11px] font-bold">
+              ✓ Ditandatangani Secara Elektronik (TTE)
+            </div>
+            <div class="font-bold underline uppercase">H. DEDI SUPRIADI, S.IP.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Tambah / Edit Jadwal Ronda (Admin) -->
+  <div id="modal-ronda" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-ronda-title" class="font-extrabold text-slate-900">Tambah Jadwal Ronda</h3>
+        <button onclick="closeModal('modal-ronda')" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="submitRonda(event)" class="space-y-3.5">
+        <input type="hidden" id="ronda-edit-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Hari Jaga *</label>
+            <select id="ronda-hari" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+              <option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option><option>Minggu</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kampung *</label>
+            <select id="ronda-kampung" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">RT / RW *</label>
+            <input type="text" id="ronda-rtrw" required placeholder="RT 002 / RW 001" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Lokasi Pos Kamling *</label>
+            <input type="text" id="ronda-pos" required placeholder="Pos Kamling Al-Ikhlas" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Ketua Regu & No. WA *</label>
+          <input type="text" id="ronda-ketua" required placeholder="Kang Cecep (081299887766)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Daftar Petugas Ronda (Pisahkan koma) *</label>
+          <textarea id="ronda-anggota" required rows="2" placeholder="Dadan, Tatang, Ocep, Rian" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+        </div>
+        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-sm transition cursor-pointer">
+          Simpan Jadwal Ronda
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Terbitkan Buletin / Pengumuman (Admin) -->
+  <div id="modal-buletin" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-extrabold text-slate-900">Terbitkan Pengumuman / Buletin Desa</h3>
+        <button onclick="closeModal('modal-buletin')" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="submitBuletin(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kategori *</label>
+          <select id="buletin-kategori" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+            <option value="Pengumuman Resmi">Pengumuman Resmi</option>
+            <option value="Pembangunan & Irigasi">Pembangunan & Irigasi</option>
+            <option value="Sosial & Budaya">Sosial & Budaya</option>
+            <option value="Musyawarah Desa">Musyawarah Desa</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Judul Buletin *</label>
+          <input type="text" id="buletin-judul" required placeholder="Contoh: Kerja Bakti Saluran Irigasi Kp. Geubang" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Isi Pengumuman *</label>
+          <textarea id="buletin-isi" required rows="3" placeholder="Tuliskan detail informasi, jadwal pelaksanaan, dan lokasi kegiatan..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+        </div>
+        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-sm transition cursor-pointer">
+          Publikasikan Buletin
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Tambah Penerima Bansos (Admin) -->
+  <div id="modal-bansos" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-extrabold text-slate-900">Tambah Penerima Bantuan Sosial</h3>
+        <button onclick="closeModal('modal-bansos')" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="submitBansos(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Penerima Manfaat *</label>
+          <input type="text" id="bansos-nama" required placeholder="Contoh: Ibu Imas Masitoh" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">NIK (16 Digit) *</label>
+          <input type="text" id="bansos-nik" required maxlength="16" pattern="[0-9]{16}" placeholder="321304xxxxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kampung *</label>
+            <select id="bansos-kampung" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">RT / RW *</label>
+            <input type="text" id="bansos-rtrw" required placeholder="RT 004 / RW 002" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Bantuan *</label>
+            <select id="bansos-jenis" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+              <option value="PKH">PKH</option>
+              <option value="BPNT / Sembako">BPNT / Sembako</option>
+              <option value="BLT Dana Desa">BLT Dana Desa</option>
+              <option value="Bantuan Pangan Beras">Bantuan Pangan Beras</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Status Penyaluran *</label>
+            <select id="bansos-status" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+              <option value="Sudah Tersalurkan">Sudah Tersalurkan</option>
+              <option value="Jadwal Penyaluran Berikutnya">Jadwal Penyaluran Berikutnya</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-sm transition cursor-pointer">
+          Simpan Data Penerima
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 6: Konfirmasi Reset Data Simulasi -->
+  <div id="modal-reset" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-extrabold text-slate-900 text-lg">Reset Data Simulasi?</h3>
+      <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+        Semua perubahan pada surat, absensi aparatur, jadwal ronda, buletin, dan penerima bansos akan dikembalikan ke data awal simulasi.
+      </p>
+      <div class="flex gap-2.5 mt-5">
+        <button onclick="closeModal('modal-reset')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
+          Batal
+        </button>
+        <button onclick="confirmResetData()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+          Ya, Reset Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'SIMDESA_BANTARSARI_V3_STANDALONE';
+    const ADMIN_PIN = '123456';
+
+    const KAMPUNG_LIST = [
+      'Cikarohel',
+      'Geubang',
+      'Bantarsari',
+      'Egla',
+      'Kunci',
+      'Babakan Alkinah',
+      'Parakan Panjang',
+      'Babakan Peuteuy',
+      'Gunung Cupu',
+      'Nanggeurang',
+      'Ciangsana Hilir',
+      'Ciangsana Girang',
+      'Babakan Kawung',
+      'Darangdan'
+    ];
+
+    const DEMO_CITIZENS = [
+      {
+        nama: 'Asep Saepulloh',
+        nik: '3213041405920001',
+        ttl: 'Subang, 14 Mei 1992',
+        kampung: 'Bantarsari',
+        rtrw: 'RT 002 / RW 001',
+        wa: '081234567890'
+      },
+      {
+        nama: 'Siti Nurhalimah',
+        nik: '3213045208980003',
+        ttl: 'Subang, 12 Agustus 1998',
+        kampung: 'Ciangsana Girang',
+        rtrw: 'RT 018 / RW 007',
+        wa: '085722334455'
+      },
+      {
+        nama: 'Dadan Ramdani',
+        nik: '3213042107900004',
+        ttl: 'Subang, 21 Juli 1990',
+        kampung: 'Gunung Cupu',
+        rtrw: 'RT 012 / RW 005',
+        wa: '081288990011'
+      },
+      {
+        nama: 'Neng Wulan Sari',
+        nik: '3213046409010002',
+        ttl: 'Subang, 24 September 2001',
+        kampung: 'Cikarohel',
+        rtrw: 'RT 003 / RW 002',
+        wa: '085799001122'
+      }
+    ];
+
+    function getDefaultData() {
+      return {
+        role: 'warga', // 'warga' | 'admin'
+        activeCitizen: DEMO_CITIZENS[0],
+        buletinFilter: 'ALL',
+        surat: [
+          {
+            id: 'BTS-2026-001',
+            nomor: '470 / 021 / Pemdes-Bts / XII / 2026',
+            jenis: 'Surat Keterangan Usaha (SKU)',
+            nama: 'Asep Saepulloh',
+            nik: '3213041405920001',
+            ttl: 'Subang, 14 Mei 1992',
+            kampung: 'Bantarsari',
+            rtrw: 'RT 002 / RW 001',
+            wa: '081234567890',
+            keperluan: 'Persyaratan pengajuan KUR Mikro BRI untuk pengembangan usaha sembako & hasil bumi',
+            tanggal: '02 Desember 2026',
+            status: 'Disetujui & TTE Terbit'
+          },
+          {
+            id: 'BTS-2026-002',
+            nomor: '474 / 022 / Pemdes-Bts / XII / 2026',
+            jenis: 'Surat Keterangan Domisili',
+            nama: 'Siti Nurhalimah',
+            nik: '3213045208980003',
+            ttl: 'Subang, 12 Agustus 1998',
+            kampung: 'Ciangsana Girang',
+            rtrw: 'RT 018 / RW 007',
+            wa: '085722334455',
+            keperluan: 'Kelengkapan administrasi lamaran kerja perusahaan',
+            tanggal: '02 Desember 2026',
+            status: 'Menunggu Verifikasi'
+          },
+          {
+            id: 'BTS-2026-003',
+            nomor: '401 / 023 / Pemdes-Bts / XII / 2026',
+            jenis: 'Surat Keterangan Tidak Mampu (SKTM)',
+            nama: 'Eman Sulaeman',
+            nik: '3213040304750002',
+            ttl: 'Subang, 03 April 1975',
+            kampung: 'Babakan Peuteuy',
+            rtrw: 'RT 011 / RW 005',
+            wa: '081399881122',
+            keperluan: 'Pengajuan Beasiswa KIP Kuliah Putra',
+            tanggal: '02 Desember 2026',
+            status: 'Menunggu Verifikasi'
+          }
+        ],
+        aparatur: [
+          { id: 1, nama: 'H. Dedi Supriadi, S.IP.', jabatan: 'Kepala Desa', status: 'Hadir di Kantor', jamMasuk: '07:45 WIB', jamPulang: '-', catatan: 'Kantor Desa Bantarsari' },
+          { id: 2, nama: 'Rudi Hartono, S.Pd.', jabatan: 'Sekretaris Desa', status: 'Hadir di Kantor', jamMasuk: '07:50 WIB', jamPulang: '-', catatan: 'Ruang Sekretariat Desa' },
+          { id: 3, nama: 'Nandang Kosasih', jabatan: 'Kasi Pemerintahan', status: 'Hadir di Kantor', jamMasuk: '07:55 WIB', jamPulang: '-', catatan: 'Loket Administrasi Kependudukan' },
+          { id: 4, nama: 'Hj. Eni Rohaeni', jabatan: 'Kasi Kesejahteraan', status: 'Dinas Luar', jamMasuk: '08:10 WIB', jamPulang: '-', catatan: 'Monitoring Posyandu ILP RW 05' },
+          { id: 5, nama: 'Tatang Suryana', jabatan: 'Kasi Pelayanan', status: 'Hadir di Kantor', jamMasuk: '07:52 WIB', jamPulang: '-', catatan: 'Anjungan Pelayanan Mandiri' },
+          { id: 6, nama: 'Ai Siti Mariam, S.E.', jabatan: 'Kaur Keuangan', status: 'Hadir di Kantor', jamMasuk: '07:58 WIB', jamPulang: '-', catatan: 'Ruang Keuangan Desa' },
+          { id: 7, nama: 'Deden Kurniawan', jabatan: 'Kaur Umum & Perencanaan', status: 'Hadir di Kantor', jamMasuk: '08:00 WIB', jamPulang: '-', catatan: 'Ruang Perencanaan & Arsip' },
+          { id: 8, nama: 'Ujang Komarudin', jabatan: 'Kepala Dusun I (Cikarohel – Kunci)', status: 'Dinas Luar', jamMasuk: '08:15 WIB', jamPulang: '-', catatan: 'Cek Saluran Irigasi Kp. Geubang' },
+          { id: 9, nama: 'Hendra Wijaya', jabatan: 'Kepala Dusun II (Babakan – Darangdan)', status: 'Belum Absen', jamMasuk: '-', jamPulang: '-', catatan: 'Menunggu Check-In' }
+        ],
+        ronda: [
+          {
+            id: 101,
+            hari: 'Senin',
+            kampung: 'Bantarsari',
+            rtrw: 'RT 002 / RW 001',
+            pos: 'Pos Kamling Al-Ikhlas',
+            ketua: 'Kang Cecep (0812-9988-7766)',
+            wa: '6281299887766',
+            anggota: ['Dadan', 'Tatang', 'Ocep', 'Rian', 'Agus']
+          },
+          {
+            id: 102,
+            hari: 'Selasa',
+            kampung: 'Cikarohel',
+            rtrw: 'RT 004 / RW 002',
+            pos: 'Pos Kamling Sauyunan',
+            ketua: 'Pak Maman (0813-4455-6677)',
+            wa: '6281344556677',
+            anggota: ['Yayan', 'Solihin', 'Wawan', 'Endang']
+          },
+          {
+            id: 103,
+            hari: 'Rabu',
+            kampung: 'Parakan Panjang',
+            rtrw: 'RT 009 / RW 004',
+            pos: 'Pos Kamling Parakan Jaya',
+            ketua: 'Kang Dani (0857-1122-3344)',
+            wa: '6285711223344',
+            anggota: ['Iwan', 'Roni', 'Sopian', 'Heri', 'Jajang']
+          },
+          {
+            id: 104,
+            hari: 'Kamis',
+            kampung: 'Gunung Cupu',
+            rtrw: 'RT 013 / RW 006',
+            pos: 'Pos Kamling Puncak Asri',
+            ketua: 'Pak Ruhiyat (0821-7788-9900)',
+            wa: '6282177889900',
+            anggota: ['Ade', 'Ujang', 'Kiki', 'Firman']
+          },
+          {
+            id: 105,
+            hari: 'Jumat',
+            kampung: 'Ciangsana Hilir',
+            rtrw: 'RT 016 / RW 007',
+            pos: 'Pos Kamling Ciangsana',
+            ketua: 'Kang Ridwan (0812-3344-5566)',
+            wa: '6281233445566',
+            anggota: ['Dede', 'Asep', 'Nana', 'Budi', 'Sandi']
+          },
+          {
+            id: 106,
+            hari: 'Sabtu',
+            kampung: 'Darangdan',
+            rtrw: 'RT 022 / RW 009',
+            pos: 'Pos Kamling Darangdan Kulon',
+            ketua: 'Pak Oman (0852-6677-8899)',
+            wa: '6285266778899',
+            anggota: ['Toto', 'Encep', 'Ramdani', 'Gilang']
+          },
+          {
+            id: 107,
+            hari: 'Minggu',
+            kampung: 'Babakan Alkinah',
+            rtrw: 'RT 008 / RW 003',
+            pos: 'Pos Kamling Barokah',
+            ketua: 'Kang Irfan (0819-5544-3322)',
+            wa: '6281955443322',
+            anggota: ['Yudi', 'Aceng', 'Miftah', 'Surya']
+          }
+        ],
+        buletin: [
+          {
+            id: 201,
+            kategori: 'Musyawarah Desa',
+            tanggal: '01 Desember 2026',
+            judul: 'Musdes Penetapan RKPDes Bantarsari Tahun Anggaran 2027',
+            isi: 'Pemerintah Desa Bantarsari bersama BPD, Ketua RW 01–09, Ketua RT 01–23, dan perwakilan 14 kampung melaksanakan Musyawarah Desa untuk menetapkan skala prioritas pembangunan jalan usaha tani, irigasi, dan penguatan BUMDes.'
+          },
+          {
+            id: 202,
+            kategori: 'Pembangunan & Irigasi',
+            tanggal: '28 November 2026',
+            judul: 'Normalisasi Saluran Irigasi Tersier Kp. Geubang – Cikarohel Selesai',
+            isi: 'Pekerjaan padat karya tunai normalisasi saluran irigasi sepanjang 650 meter telah rampung guna memastikan pasokan air sawah warga menjelang musim tanam rendeng.'
+          },
+          {
+            id: 203,
+            kategori: 'Pengumuman Resmi',
+            tanggal: '25 November 2026',
+            judul: 'Penerapan Layanan Surat Digital Ber-QR & TTE di Anjungan Desa',
+            isi: 'Seluruh warga Desa Bantarsari kini dapat mengajukan SKU, SKTM, Domisili, dan Pengantar KTP/KK secara mandiri melalui SIMDESA Bantarsari V3 dengan verifikasi QR Code resmi.'
+          },
+          {
+            id: 204,
+            kategori: 'Sosial & Budaya',
+            tanggal: '21 November 2026',
+            judul: 'Gotong Royong Jumat Bersih & Bank Sampah Serentak 14 Kampung',
+            isi: 'Seluruh pengurus RT/RW dan kader Bank Sampah RT mengajak warga memilah sampah anorganik bernilai ekonomis setiap hari Jumat pagi.'
+          }
+        ],
+        bansos: [
+          { id: 301, nama: 'Ma Eroh Rohimah', nik: '3213044506580001', kampung: 'Geubang', rtrw: 'RT 003 / RW 001', jenis: 'PKH', periode: 'Tahap IV - 2026', status: 'Sudah Tersalurkan' },
+          { id: 302, nama: 'Abah Unang Suryana', nik: '3213041209540002', kampung: 'Egla', rtrw: 'RT 006 / RW 002', jenis: 'BLT Dana Desa', periode: 'Desember 2026', status: 'Sudah Tersalurkan' },
+          { id: 303, nama: 'Ibu Kokom Komariah', nik: '3213045503720004', kampung: 'Babakan Alkinah', rtrw: 'RT 008 / RW 003', jenis: 'BPNT / Sembako', periode: 'Nov–Des 2026', status: 'Sudah Tersalurkan' },
+          { id: 304, nama: 'Bapak Enceng Supriatna', nik: '3213041911680001', kampung: 'Nanggeurang', rtrw: 'RT 015 / RW 006', jenis: 'Bantuan Pangan Beras', periode: 'Alokasi Desember', status: 'Jadwal Penyaluran Berikutnya' },
+          { id: 305, nama: 'Ibu Yayah Rokayah', nik: '3213046107630003', kampung: 'Babakan Kawung', rtrw: 'RT 020 / RW 008', jenis: 'PKH', periode: 'Tahap IV - 2026', status: 'Sudah Tersalurkan' },
+          { id: 306, nama: 'Bapak Momod Sulaeman', nik: '3213040802600005', kampung: 'Kunci', rtrw: 'RT 007 / RW 003', jenis: 'BLT Dana Desa', periode: 'Desember 2026', status: 'Jadwal Penyaluran Berikutnya' },
+          { id: 307, nama: 'Ibu Enok Kartini', nik: '3213044910690002', kampung: 'Ciangsana Hilir', rtrw: 'RT 017 / RW 007', jenis: 'BPNT / Sembako', periode: 'Nov–Des 2026', status: 'Sudah Tersalurkan' },
+          { id: 308, nama: 'Bapak Wahyu Hidayat', nik: '3213041504770006', kampung: 'Darangdan', rtrw: 'RT 023 / RW 009', jenis: 'Bantuan Pangan Beras', periode: 'Alokasi Desember', status: 'Sudah Tersalurkan' }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (err) {
+        console.error('Error reading localStorage:', err);
+      }
+      const initial = getDefaultData();
+      saveState(initial);
+      return initial;
+    }
+
+    function saveState(data = state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (err) {
+        console.error('Error saving localStorage:', err);
+      }
+    }
+
+    // ==================== UI & NAVIGATION ====================
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-400',
+        warning: 'bg-amber-500 text-slate-950 border-amber-800',
+        error: 'bg-rose-600 text-white border-rose-900',
+        info: 'bg-slate-900 text-white border-amber-400'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border-l-4 shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all duration-300 ${styles[type] || styles.info}`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3500);
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        refreshIcons();
+      }
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
+
+    function toggleMobileNav() {
+      document.getElementById('main-nav').classList.toggle('hidden');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap bg-amber-600 text-white shadow';
+        } else {
+          btn.className = 'nav-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap text-emerald-100 hover:bg-emerald-800';
+        }
+      });
+
+      if (window.innerWidth < 1024) {
+        document.getElementById('main-nav').classList.add('hidden');
+      }
+      refreshIcons();
+    }
+
+    // ==================== ROLE & DEMO ACCOUNT MANAGEMENT ====================
+    function switchRoleWarga(citizen = state.activeCitizen) {
+      state.role = 'warga';
+      if (citizen) state.activeCitizen = citizen;
+      saveState();
+      updateRoleUI();
+      renderAll();
+      showToast(`Login sebagai Warga: ${state.activeCitizen.nama} (Kp. ${state.activeCitizen.kampung})`, 'success');
+    }
+
+    function switchRoleAdminDirect() {
+      state.role = 'admin';
+      saveState();
+      updateRoleUI();
+      renderAll();
+      showToast('Berhasil masuk sebagai Admin / Aparatur Desa Bantarsari.', 'success');
+    }
+
+    function openLoginModal() {
+      const container = document.getElementById('demo-citizen-accounts');
+      container.innerHTML = DEMO_CITIZENS.map((c, idx) => `
+        <button type="button" onclick="selectDemoCitizen(${idx})" class="p-3 rounded-2xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50 text-left transition cursor-pointer">
+          <div class="font-bold text-xs text-slate-900">${c.nama}</div>
+          <div class="text-[11px] text-slate-500 font-mono mt-0.5">${c.nik}</div>
+          <div class="text-[11px] text-emerald-700 font-semibold mt-0.5">Kp. ${c.kampung} • ${c.rtrw}</div>
+        </button>
+      `).join('');
+      document.getElementById('login-admin-pin').value = '';
+      openModal('modal-login');
+    }
+
+    function selectDemoCitizen(idx) {
+      const picked = DEMO_CITIZENS[idx];
+      closeModal('modal-login');
+      switchRoleWarga(picked);
+    }
+
+    function submitAdminPin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('login-admin-pin').value.trim();
+      if (pin === ADMIN_PIN) {
+        closeModal('modal-login');
+        switchRoleAdminDirect();
+      } else {
+        showToast('PIN Admin salah! Gunakan PIN default: 123456', 'error');
+      }
+    }
+
+    function updateRoleUI() {
+      const isAdmin = state.role === 'admin';
+      const iconBox = document.getElementById('header-role-icon');
+      const roleName = document.getElementById('header-role-name');
+
+      if (isAdmin) {
+        iconBox.className = 'w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0';
+        iconBox.innerHTML = '<i data-lucide="shield-check" class="w-4 h-4"></i>';
+        roleName.textContent = 'Admin / Aparatur Desa Bantarsari';
+      } else {
+        iconBox.className = 'w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0';
+        iconBox.innerHTML = '<i data-lucide="user" class="w-4 h-4"></i>';
+        roleName.textContent = `Warga (${state.activeCitizen.nama})`;
+      }
+
+      document.getElementById('btn-add-ronda').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btn-add-buletin').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btn-add-bansos').classList.toggle('hidden', !isAdmin);
+      document.getElementById('th-bansos-aksi').classList.toggle('hidden', !isAdmin);
+
+      const banner = document.getElementById('surat-role-banner');
+      if (isAdmin) {
+        banner.className = 'px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold flex items-center gap-2';
+        banner.innerHTML = '<i data-lucide="shield-check" class="w-4 h-4 text-emerald-700 shrink-0"></i><span>Mode <b>Admin Desa</b> aktif: Anda dapat menyetujui & menerbitkan TTE atau menolak pengajuan surat.</span>';
+      } else {
+        banner.className = 'px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold flex items-center gap-2';
+        banner.innerHTML = '<i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i><span>Klik <b>One-Click Demo Admin</b> di bar atas untuk menyetujui/menolak surat & menerbitkan TTE.</span>';
+      }
+      refreshIcons();
+    }
+
+    // ==================== POPULATE STATIC LISTS ====================
+    function populateSelects() {
+      const formSelects = ['surat-kampung', 'ronda-kampung', 'bansos-kampung'];
+      formSelects.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = KAMPUNG_LIST.map(k => `<option value="${k}">Kp. ${k}</option>`).join('');
+      });
+
+      const filterSelects = ['filter-ronda-kampung', 'filter-bansos-kampung'];
+      filterSelects.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          const first = el.options[0].outerHTML;
+          el.innerHTML = first + KAMPUNG_LIST.map(k => `<option value="${k}">Kp. ${k}</option>`).join('');
+        }
+      });
+
+      const badgeBox = document.getElementById('dashboard-kampung-badges');
+      if (badgeBox) {
+        badgeBox.innerHTML = KAMPUNG_LIST.map(k => `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold">Kp. ${k}</span>`).join('');
+      }
+    }
+
+    // ==================== 3. LAYANAN SURAT & QR ====================
+    function fillDemoSurat() {
+      const c = state.activeCitizen || DEMO_CITIZENS[0];
+      const keperluanList = [
+        'Persyaratan pengajuan KUR Mikro BRI untuk pengembangan usaha',
+        'Kelengkapan berkas pendaftaran sekolah / beasiswa pendidikan',
+        'Administrasi pembaruan Kartu Keluarga dan E-KTP di Kecamatan Cijambe'
+      ];
+      document.getElementById('surat-nama').value = c.nama;
+      document.getElementById('surat-nik').value = c.nik;
+      document.getElementById('surat-ttl').value = c.ttl;
+      document.getElementById('surat-kampung').value = c.kampung;
+      document.getElementById('surat-rtrw').value = c.rtrw;
+      document.getElementById('surat-wa').value = c.wa;
+      document.getElementById('surat-keperluan').value = keperluanList[Math.floor(Math.random() * keperluanList.length)];
+      showToast(`Data contoh warga (${c.nama}) berhasil diisikan.`, 'info');
+    }
+
+    function submitSurat(e) {
+      e.preventDefault();
+      const seq = String(state.surat.length + 1).padStart(3, '0');
+      const numCode = String(state.surat.length + 21).padStart(3, '0');
+      const newSurat = {
+        id: `BTS-2026-${seq}`,
+        nomor: `470 / ${numCode} / Pemdes-Bts / XII / 2026`,
+        jenis: document.getElementById('surat-jenis').value,
+        nama: document.getElementById('surat-nama').value.trim(),
+        nik: document.getElementById('surat-nik').value.trim(),
+        ttl: document.getElementById('surat-ttl').value.trim(),
+        kampung: document.getElementById('surat-kampung').value,
+        rtrw: document.getElementById('surat-rtrw').value.trim(),
+        wa: document.getElementById('surat-wa').value.trim(),
+        keperluan: document.getElementById('surat-keperluan').value.trim(),
+        tanggal: '02 Desember 2026',
+        status: state.role === 'admin' ? 'Disetujui & TTE Terbit' : 'Menunggu Verifikasi'
+      };
+
+      state.surat.unshift(newSurat);
+      saveState();
+      e.target.reset();
+      renderAll();
+      showToast(`Pengajuan ${newSurat.id} berhasil disimpan!`, 'success');
+    }
+
+    function setSuratStatus(id, newStatus) {
+      const target = state.surat.find(s => s.id === id);
+      if (!target) return;
+      target.status = newStatus;
+      saveState();
+      renderAll();
+      showToast(`Status surat ${id} diperbarui: ${newStatus}`, newStatus === 'Ditolak' ? 'warning' : 'success');
+    }
+
+    function formatWa(phone) {
+      let clean = (phone || '').replace(/\D/g, '');
+      if (clean.startsWith('0')) clean = '62' + clean.slice(1);
+      return clean || '6281234567890';
+    }
+
+    function getSuratWaLink(s) {
+      const text = `Halo *${s.nama}*,\n\nUpdate Layanan *SIMDESA Bantarsari V3* (Kec. Cijambe, Kab. Subang):\n• Kode Registrasi: *${s.id}*\n• Jenis Surat: *${s.jenis}*\n• Nomor Surat: ${s.nomor}\n• Status: *${s.status.toUpperCase()}*\n\nTerima kasih telah memanfaatkan layanan digital Pemerintah Desa Bantarsari.`;
+      return `https://wa.me/${formatWa(s.wa)}?text=${encodeURIComponent(text)}`;
+    }
+
+    function openLetterPreview(id) {
+      const s = state.surat.find(item => item.id === id);
+      if (!s) return;
+
+      document.getElementById('doc-judul').textContent = s.jenis.toUpperCase();
+      document.getElementById('doc-nomor').textContent = `Nomor: ${s.nomor}`;
+      document.getElementById('doc-nama').textContent = s.nama;
+      document.getElementById('doc-nik').textContent = s.nik;
+      document.getElementById('doc-ttl').textContent = s.ttl;
+      document.getElementById('doc-alamat').textContent = `Kampung ${s.kampung} ${s.rtrw}, Desa Bantarsari, Kec. Cijambe, Kab. Subang`;
+      document.getElementById('doc-keperluan').textContent = s.keperluan;
+      document.getElementById('doc-tanggal').textContent = `Bantarsari, ${s.tanggal}`;
+      document.getElementById('doc-kode-unik').textContent = `${s.id} • TERVERIFIKASI`;
+
+      const stamp = document.getElementById('doc-tte-stamp');
+      if (s.status === 'Disetujui & TTE Terbit') {
+        stamp.className = 'my-3 inline-block px-3 py-1.5 rounded-lg border-2 border-emerald-700 bg-emerald-50 text-emerald-900 font-sans text-[11px] font-bold';
+        stamp.textContent = '✓ Ditandatangani Secara Elektronik (TTE)';
+      } else if (s.status === 'Ditolak') {
+        stamp.className = 'my-3 inline-block px-3 py-1.5 rounded-lg border-2 border-rose-600 bg-rose-50 text-rose-900 font-sans text-[11px] font-bold';
+        stamp.textContent = '✕ PENGAJUAN DITOLAK';
+      } else {
+        stamp.className = 'my-3 inline-block px-3 py-1.5 rounded-lg border-2 border-amber-500 bg-amber-50 text-amber-900 font-sans text-[11px] font-bold';
+        stamp.textContent = '⏳ DRAF — Menunggu Verifikasi TTE';
+      }
+
+      document.getElementById('letter-wa-btn').href = getSuratWaLink(s);
+
+      const qrBox = document.getElementById('doc-qrcode');
+      qrBox.innerHTML = '';
+      const qrData = `SIMDESA-BANTARSARI-V3|${s.id}|${s.nomor}|${s.nama}|${s.status}`;
+      new QRCode(qrBox, {
+        text: qrData,
+        width: 84,
+        height: 84,
+        colorDark: '#065f46',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      openModal('modal-letter-preview');
+    }
+
+    function renderSuratList() {
+      const container = document.getElementById('surat-list-container');
+      const filter = document.getElementById('filter-surat-status').value;
+      const isAdmin = state.role === 'admin';
+
+      const list = state.surat.filter(s => filter === 'ALL' || s.status === filter);
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-sm text-slate-500">Belum ada data surat pada filter status ini.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(s => {
+        let badgeStyle = 'bg-amber-100 text-amber-900 border-amber-200';
+        if (s.status === 'Disetujui & TTE Terbit') badgeStyle = 'bg-emerald-100 text-emerald-900 border-emerald-200';
+        if (s.status === 'Ditolak') badgeStyle = 'bg-rose-100 text-rose-900 border-rose-200';
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 hover:border-emerald-400 transition bg-slate-50/60">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">${s.id}</span>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${badgeStyle}">${s.status}</span>
+                </div>
+                <h4 class="font-extrabold text-slate-900 text-sm sm:text-base mt-1.5">${s.jenis}</h4>
+                <p class="text-xs text-slate-700 mt-0.5">Pemohon: <b>${s.nama}</b> • Kp. ${s.kampung} (${s.rtrw})</p>
+                <p class="text-xs text-slate-500 mt-0.5">Keperluan: ${s.keperluan}</p>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-400">${s.tanggal}</span>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-200/80 flex flex-wrap items-center gap-2">
+              <button onclick="openLetterPreview('${s.id}')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="qr-code" class="w-3.5 h-3.5 text-amber-400"></i> Pratinjau & Cetak Surat
+              </button>
+              <a href="${getSuratWaLink(s)}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-600"></i> Kirim WA
+              </a>
+
+              ${isAdmin && s.status !== 'Disetujui & TTE Terbit' ? `
+                <button onclick="setSuratStatus('${s.id}', 'Disetujui & TTE Terbit')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1 cursor-pointer ml-auto">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Setujui & Terbitkan TTE
+                </button>
+              ` : ''}
+
+              ${isAdmin && s.status === 'Menunggu Verifikasi' ? `
+                <button onclick="setSuratStatus('${s.id}', 'Ditolak')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1 cursor-pointer">
+                  <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Tolak
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      refreshIcons();
+    }
+
+    // ==================== 4. ABSENSI APARATUR DESA ====================
+    function recordAparaturAction(id, action) {
+      const p = state.aparatur.find(item => item.id === id);
+      if (!p) return;
+      const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+
+      if (action === 'CHECKIN') {
+        p.status = 'Hadir di Kantor';
+        p.jamMasuk = nowStr;
+        p.jamPulang = '-';
+        p.catatan = 'Kantor Desa Bantarsari';
+      } else if (action === 'CHECKOUT') {
+        p.jamPulang = nowStr;
+        p.catatan = 'Selesai Tugas / Pulang';
+      } else if (action === 'DINAS') {
+        p.status = 'Dinas Luar';
+        if (p.jamMasuk === '-') p.jamMasuk = nowStr;
+        p.catatan = 'Tugas Lapangan Wilayah Desa';
+      } else if (action === 'IZIN') {
+        p.status = 'Izin/Sakit';
+        p.jamMasuk = '-';
+        p.jamPulang = '-';
+        p.catatan = 'Keterangan Izin / Sakit';
+      }
+
+      saveState();
+      renderAll();
+      showToast(`Presensi ${p.nama} diperbarui (${p.status}).`, 'success');
+    }
+
+    function renderAparatur() {
+      const grid = document.getElementById('aparatur-grid');
+      const activeCount = state.aparatur.filter(a => a.status === 'Hadir di Kantor' || a.status === 'Dinas Luar').length;
+      const rate = Math.round((activeCount / state.aparatur.length) * 100);
+      document.getElementById('absensi-rate-text').textContent = `${rate}% (${activeCount}/${state.aparatur.length})`;
+
+      grid.innerHTML = state.aparatur.map(a => {
+        let badge = 'bg-emerald-100 text-emerald-800';
+        if (a.status === 'Dinas Luar') badge = 'bg-amber-100 text-amber-900';
+        if (a.status === 'Izin/Sakit') badge = 'bg-rose-100 text-rose-800';
+        if (a.status === 'Belum Absen') badge = 'bg-slate-200 text-slate-700';
+
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-800 text-amber-400 font-extrabold flex items-center justify-center text-sm shrink-0">
+                  ${a.nama.slice(0, 2).toUpperCase()}
+                </div>
+                <div>
+                  <h4 class="font-bold text-slate-900 text-sm">${a.nama}</h4>
+                  <p class="text-xs text-slate-500 font-medium">${a.jabatan}</p>
+                </div>
+              </div>
+
+              <div class="mt-4 flex items-center justify-between text-xs">
+                <span class="px-2.5 py-1 rounded-full font-bold ${badge}">${a.status}</span>
+                <span class="text-slate-500 font-medium"><i data-lucide="map-pin" class="w-3.5 h-3.5 inline text-emerald-700"></i> ${a.catatan}</span>
+              </div>
+
+              <div class="mt-3 grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70 text-xs">
+                <div>
+                  <span class="text-[10px] uppercase font-bold text-slate-400 block">Jam Masuk</span>
+                  <span class="font-mono font-bold text-slate-800">${a.jamMasuk}</span>
+                </div>
+                <div>
+                  <span class="text-[10px] uppercase font-bold text-slate-400 block">Jam Pulang</span>
+                  <span class="font-mono font-bold text-slate-800">${a.jamPulang}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-4 gap-1.5">
+              <button onclick="recordAparaturAction(${a.id}, 'CHECKIN')" class="py-1.5 px-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold transition cursor-pointer">
+                Check-In
+              </button>
+              <button onclick="recordAparaturAction(${a.id}, 'CHECKOUT')" class="py-1.5 px-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition cursor-pointer">
+                Pulang
+              </button>
+              <button onclick="recordAparaturAction(${a.id}, 'DINAS')" class="py-1.5 px-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-bold transition cursor-pointer">
+                Dinas
+              </button>
+              <button onclick="recordAparaturAction(${a.id}, 'IZIN')" class="py-1.5 px-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 text-[11px] font-bold transition cursor-pointer">
+                Izin
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      refreshIcons();
+    }
+
+    // ==================== 5. JADWAL RONDA & SISKAMLING ====================
+    function openRondaModal(editId = null) {
+      document.getElementById('ronda-edit-id').value = editId || '';
+      document.getElementById('modal-ronda-title').textContent = editId ? 'Edit Jadwal Ronda' : 'Tambah Jadwal Ronda';
+
+      if (editId) {
+        const item = state.ronda.find(r => r.id === editId);
+        if (item) {
+          document.getElementById('ronda-hari').value = item.hari;
+          document.getElementById('ronda-kampung').value = item.kampung;
+          document.getElementById('ronda-rtrw').value = item.rtrw;
+          document.getElementById('ronda-pos').value = item.pos;
+          document.getElementById('ronda-ketua').value = item.ketua;
+          document.getElementById('ronda-anggota').value = item.anggota.join(', ');
+        }
+      } else {
+        document.getElementById('ronda-rtrw').value = '';
+        document.getElementById('ronda-pos').value = '';
+        document.getElementById('ronda-ketua').value = '';
+        document.getElementById('ronda-anggota').value = '';
+      }
+      openModal('modal-ronda');
+    }
+
+    function submitRonda(e) {
+      e.preventDefault();
+      const editId = Number(document.getElementById('ronda-edit-id').value);
+      const payload = {
+        hari: document.getElementById('ronda-hari').value,
+        kampung: document.getElementById('ronda-kampung').value,
+        rtrw: document.getElementById('ronda-rtrw').value.trim(),
+        pos: document.getElementById('ronda-pos').value.trim(),
+        ketua: document.getElementById('ronda-ketua').value.trim(),
+        wa: formatWa(document.getElementById('ronda-ketua').value),
+        anggota: document.getElementById('ronda-anggota').value.split(',').map(s => s.trim()).filter(Boolean)
+      };
+
+      if (editId) {
+        const idx = state.ronda.findIndex(r => r.id === editId);
+        if (idx !== -1) state.ronda[idx] = { ...state.ronda[idx], ...payload };
+        showToast('Jadwal ronda berhasil diperbarui.', 'success');
+      } else {
+        state.ronda.unshift({ id: Date.now(), ...payload });
+        showToast('Jadwal ronda baru berhasil ditambahkan.', 'success');
+      }
+
+      saveState();
+      closeModal('modal-ronda');
+      renderRonda();
+    }
+
+    function renderRonda() {
+      const grid = document.getElementById('ronda-grid');
+      const hari = document.getElementById('filter-ronda-hari').value;
+      const kampung = document.getElementById('filter-ronda-kampung').value;
+      const isAdmin = state.role === 'admin';
+
+      const list = state.ronda.filter(r => (hari === 'ALL' || r.hari === hari) && (kampung === 'ALL' || r.kampung === kampung));
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200">Tidak ada jadwal ronda untuk filter hari/kampung yang dipilih.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(r => `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-emerald-800 text-amber-300 text-xs font-extrabold uppercase">Malam ${r.hari}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-500">${r.rtrw}</span>
+                ${isAdmin ? `
+                  <button onclick="openRondaModal(${r.id})" class="p-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-800 transition cursor-pointer" title="Edit Jadwal">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <h4 class="font-extrabold text-slate-900 text-base mt-3">Kp. ${r.kampung}</h4>
+            <p class="text-xs text-emerald-700 font-semibold mt-0.5"><i data-lucide="shield" class="w-3.5 h-3.5 inline mr-1"></i> ${r.pos}</p>
+
+            <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="text-[10px] font-extrabold uppercase text-slate-400">Ketua Regu Jaga</div>
+              <div class="text-xs font-bold text-slate-800 mt-0.5">${r.ketua}</div>
+            </div>
+
+            <div class="mt-3">
+              <div class="text-[10px] font-extrabold uppercase text-slate-400 mb-1.5">Petugas Ronda (${r.anggota.length} Personel)</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${r.anggota.map(a => `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-semibold">${a}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100">
+            <a href="https://wa.me/${r.wa}?text=Halo%20${encodeURIComponent(r.ketua)},%20koordinasi%20Siskamling%20${encodeURIComponent(r.pos)}%20Desa%20Bantarsari." target="_blank" class="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Kontak Pos Kamling via WA
+            </a>
+          </div>
+        </div>
+      `).join('');
+      refreshIcons();
+    }
+
+    // ==================== 6. BULETIN & APBDES ====================
+    function setBuletinFilter(cat) {
+      state.buletinFilter = cat;
+      document.querySelectorAll('.buletin-cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'buletin-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white cursor-pointer';
+        } else {
+          btn.className = 'buletin-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer';
+        }
+      });
+      renderBuletin();
+    }
+
+    function openBuletinModal() {
+      openModal('modal-buletin');
+    }
+
+    function submitBuletin(e) {
+      e.preventDefault();
+      state.buletin.unshift({
+        id: Date.now(),
+        kategori: document.getElementById('buletin-kategori').value,
+        tanggal: '02 Desember 2026',
+        judul: document.getElementById('buletin-judul').value.trim(),
+        isi: document.getElementById('buletin-isi').value.trim()
+      });
+      saveState();
+      e.target.reset();
+      closeModal('modal-buletin');
+      renderBuletin();
+      showToast('Buletin desa baru berhasil diterbitkan.', 'success');
+    }
+
+    function renderBuletin() {
+      const grid = document.getElementById('buletin-grid');
+      const cat = state.buletinFilter || 'ALL';
+      const list = state.buletin.filter(b => cat === 'ALL' || b.kategori === cat);
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200">Belum ada berita pada kategori ini.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(b => `
+        <article class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">${b.kategori}</span>
+              <span class="text-[11px] font-medium text-slate-400">${b.tanggal}</span>
+            </div>
+            <h4 class="font-extrabold text-slate-900 text-base leading-snug">${b.judul}</h4>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">${b.isi}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+            <span><i data-lucide="landmark" class="w-3.5 h-3.5 inline text-emerald-700 mr-1"></i> Pemdes Bantarsari</span>
+            <span class="font-bold text-emerald-700">Publikasi Resmi</span>
+          </div>
+        </article>
+      `).join('');
+      refreshIcons();
+    }
+
+    // ==================== 7. DAFTAR PENERIMA BANSOS ====================
+    function maskNik(nik) {
+      if (!nik || nik.length < 10) return nik;
+      return nik.slice(0, 6) + '******' + nik.slice(-4);
+    }
+
+    function openBansosModal() {
+      openModal('modal-bansos');
+    }
+
+    function submitBansos(e) {
+      e.preventDefault();
+      state.bansos.unshift({
+        id: Date.now(),
+        nama: document.getElementById('bansos-nama').value.trim(),
+        nik: document.getElementById('bansos-nik').value.trim(),
+        kampung: document.getElementById('bansos-kampung').value,
+        rtrw: document.getElementById('bansos-rtrw').value.trim(),
+        jenis: document.getElementById('bansos-jenis').value,
+        periode: 'Desember 2026',
+        status: document.getElementById('bansos-status').value
+      });
+      saveState();
+      e.target.reset();
+      closeModal('modal-bansos');
+      renderAll();
+      showToast('Data penerima bansos berhasil ditambahkan.', 'success');
+    }
+
+    function toggleBansosStatus(id) {
+      const item = state.bansos.find(b => b.id === id);
+      if (!item) return;
+      item.status = item.status === 'Sudah Tersalurkan' ? 'Jadwal Penyaluran Berikutnya' : 'Sudah Tersalurkan';
+      saveState();
+      renderAll();
+      showToast(`Status penyaluran ${item.nama}: ${item.status}`, 'info');
+    }
+
+    function renderBansosSummary() {
+      const box = document.getElementById('bansos-program-summary');
+      const programs = ['PKH', 'BPNT / Sembako', 'BLT Dana Desa', 'Bantuan Pangan Beras'];
+      box.innerHTML = programs.map(prog => {
+        const count = state.bansos.filter(b => b.jenis === prog).length;
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-[11px] font-bold text-slate-500 truncate">${prog}</div>
+            <div class="text-xl font-extrabold text-emerald-800 mt-1">${count} <span class="text-xs font-semibold text-slate-400">KPM</span></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBansos() {
+      renderBansosSummary();
+      const tbody = document.getElementById('bansos-table-body');
+      const q = document.getElementById('search-bansos').value.toLowerCase().trim();
+      const kampung = document.getElementById('filter-bansos-kampung').value;
+      const jenis = document.getElementById('filter-bansos-jenis').value;
+      const isAdmin = state.role === 'admin';
+
+      const list = state.bansos.filter(b => {
+        const matchQ = !q || b.nama.toLowerCase().includes(q) || b.nik.includes(q) || b.rtrw.toLowerCase().includes(q) || b.kampung.toLowerCase().includes(q);
+        const matchK = kampung === 'ALL' || b.kampung === kampung;
+        const matchJ = jenis === 'ALL' || b.jenis === jenis;
+        return matchQ && matchK && matchJ;
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-sm text-slate-500">Data penerima bansos tidak ditemukan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(b => {
+        const isDone = b.status === 'Sudah Tersalurkan';
+        const badge = isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900';
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-slate-900">${b.nama}</div>
+              <div class="font-mono text-xs text-slate-400">${maskNik(b.nik)}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-semibold text-slate-800">Kp. ${b.kampung}</div>
+              <div class="text-xs text-slate-500">${b.rtrw}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold">${b.jenis}</span>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-600">${b.periode}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badge}">${b.status}</span>
+            </td>
+            ${isAdmin ? `
+              <td class="py-3.5 px-4">
+                <button onclick="toggleBansosStatus(${b.id})" class="text-xs font-bold text-emerald-700 hover:underline cursor-pointer">
+                  Ubah Status
+                </button>
+              </td>
+            ` : ''}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== DASHBOARD STATS & RESET ====================
+    function updateDashboard() {
+      const totalSurat = state.surat.length;
+      const doneSurat = state.surat.filter(s => s.status === 'Disetujui & TTE Terbit').length;
+      const pendingSurat = state.surat.filter(s => s.status === 'Menunggu Verifikasi').length;
+
+      document.getElementById('dash-stat-surat').textContent = totalSurat;
+      document.getElementById('dash-stat-surat-sub').textContent = `${doneSurat} disetujui • ${pendingSurat} menunggu`;
+      document.getElementById('nav-badge-surat').textContent = pendingSurat;
+
+      const activeAparatur = state.aparatur.filter(a => a.status === 'Hadir di Kantor' || a.status === 'Dinas Luar').length;
+      const rate = Math.round((activeAparatur / state.aparatur.length) * 100);
+      document.getElementById('dash-stat-aparatur').textContent = `${activeAparatur} / ${state.aparatur.length}`;
+      document.getElementById('dash-stat-aparatur-sub').textContent = `Tingkat kehadiran ${rate}%`;
+
+      document.getElementById('dash-stat-bansos').textContent = `${state.bansos.length} KPM`;
+    }
+
+    function renderAll() {
+      updateDashboard();
+      renderSuratList();
+      renderAparatur();
+      renderRonda();
+      renderBuletin();
+      renderBansos();
+      refreshIcons();
+    }
+
+    function openResetModal() {
+      openModal('modal-reset');
+    }
+
+    function confirmResetData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = getDefaultData();
+      saveState(state);
+      closeModal('modal-reset');
+      updateRoleUI();
+      setBuletinFilter('ALL');
+      renderAll();
+      switchTab('dashboard');
+      showToast('Data simulasi SIMDESA Bantarsari V3 telah dikembalikan ke awal.', 'warning');
+    }
+
+    function startClock() {
+      const update = () => {
+        const el = document.getElementById('live-clock');
+        if (el) el.textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB';
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populateSelects();
+      updateRoleUI();
+      renderAll();
+      startClock();
+    });
+  </script>
+</body>
+</html>
