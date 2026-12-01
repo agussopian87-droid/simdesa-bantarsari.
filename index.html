@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#155b3b">
+<title>SIMDESA Bantarsari | Portal Publik</title>
+<style>
+:root{--g:#155b3b;--g2:#247b50;--bg:#f3f7f4;--ink:#173629;--muted:#65766c;--line:#e1eae4;--white:#fff;--gold:#e7b64e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+header{background:linear-gradient(120deg,#10432d,#258052);color:white;padding:22px 0 28px}
+.wrap{width:min(1120px,calc(100% - 30px));margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border:1px solid #ffffff70;border-radius:14px;display:grid;place-items:center;font-size:25px}
+h1{font-size:clamp(22px,4vw,31px);margin:0}header p{margin:4px 0 0;color:#e0f0e6}
+.tag{font-size:12px;border:1px solid #ffffff70;border-radius:99px;padding:6px 10px;white-space:nowrap}
+.hero{margin-top:25px;max-width:720px}.hero h2{font-size:clamp(24px,5vw,38px);line-height:1.15;margin:0 0 10px}.hero p{color:#e0f0e6;margin:0}
+main{padding:20px 0 45px}
+nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px;position:sticky;top:0;background:var(--bg);z-index:5}
+nav button,.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;background:#e5eee8;color:var(--g);white-space:nowrap}
+nav button.active,.btn.primary{background:var(--g);color:white}
+.btn.light{background:#e5eee8;color:var(--g)}.btn.small{padding:7px 10px;font-size:13px}
+.panel{display:none}.panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.span-3{grid-column:span 3}.span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-7{grid-column:span 7}.span-8{grid-column:span 8}.span-12{grid-column:span 12}
+.card,.box{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 3px 12px #183d2608}
+.metric small{color:var(--muted)}.metric strong{display:block;font-size:27px;margin-top:4px;color:var(--g)}
+h2{font-size:22px;margin:5px 0 14px}h3{font-size:17px;margin:0 0 12px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:5px 0 14px}
+.section-head p{margin:0;color:var(--muted);font-size:13px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #ccd9d0;border-radius:9px;background:white;color:var(--ink);font:inherit}
+textarea{min-height:85px;resize:vertical}.full{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:700;color:#40594a;margin-bottom:4px}
+.field{min-width:0}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:570px;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{background:#f2f7f3;color:#425b4c}
+.muted{color:var(--muted);font-size:13px}.notice{padding:12px 14px;background:#fff7e5;border-left:4px solid var(--gold);border-radius:8px;color:#5d4a20;font-size:13px;margin:12px 0}
+.success{padding:12px;background:#e9f5ed;border-radius:9px;color:#155b3b;margin:12px 0;display:none}
+.pill{display:inline-block;border-radius:99px;padding:4px 9px;background:#e7f2ea;color:#155b3b;font-size:12px;font-weight:bold}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.empty{text-align:center;padding:20px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-size:13px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.quick button{border:1px solid #ffffff70;background:#ffffff15;color:white;border-radius:10px;padding:9px 12px;cursor:pointer}
+@media(max-width:760px){.span-3,.span-4,.span-5,.span-7,.span-8{grid-column:span 12}.top{align-items:flex-start}.tag{font-size:11px}form{grid-template-columns:1fr}nav{margin:0 -4px}.wrap{width:calc(100% - 24px)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div class="brand"><div class="logo">🏡</div><div><h1>SIMDESA BANTARSARI</h1><p>Portal Informasi dan Pelayanan Desa</p></div></div><div class="tag">MODE SIMULASI · PUBLIK</div></div>
+ <div class="hero"><h2>Pelayanan lebih dekat,<br>informasi desa lebih terbuka.</h2><p>Akses layanan surat, informasi APBDes, jadwal ronda, dan ringkasan program bantuan dalam satu portal.</p>
+ <div class="quick"><button onclick="showTab('surat')">Ajukan surat</button><button onclick="showTab('apbdes')">Lihat APBDes</button><button onclick="showTab('ronda')">Jadwal ronda</button></div></div>
+</div></header>
+<main class="wrap">
+<nav id="nav">
+<button class="active" data-tab="beranda">Beranda</button><button data-tab="surat">Surat Digital</button><button data-tab="apbdes">APBDes</button><button data-tab="ronda">Jadwal Ronda</button><button data-tab="bansos">Informasi Bansos</button><button data-tab="lacak">Lacak Permohonan</button>
+</nav>
+<section id="beranda" class="panel active">
+ <div class="section-head"><div><h2>Ringkasan Desa</h2><p>Contoh tampilan portal publik SIMDESA Bantarsari</p></div><span class="pill">Data simulasi</span></div>
+ <div class="grid">
+  <div class="card metric span-3"><small>Permohonan surat</small><strong id="mSurat">0</strong><span class="muted">Tercatat di perangkat ini</span></div>
+  <div class="card metric span-3"><small>Pos APBDes ditampilkan</small><strong id="mApb">0</strong><span class="muted">Contoh informasi anggaran</span></div>
+  <div class="card metric span-3"><small>Jadwal ronda</small><strong id="mRonda">0</strong><span class="muted">Agenda terdaftar</span></div>
+  <div class="card metric span-3"><small>Program bansos</small><strong id="mBansos">3</strong><span class="muted">Ringkasan program contoh</span></div>
+  <div class="box span-7"><h3>Pengumuman Desa</h3><p><b>Selamat datang di Portal SIMDESA Bantarsari.</b></p><p class="muted">Portal ini merupakan prototipe untuk memperagakan pelayanan digital dan keterbukaan informasi desa. Informasi resmi harus diverifikasi oleh Pemerintah Desa Bantarsari sebelum dipublikasikan.</p></div>
+  <div class="box span-5"><h3>Akses Cepat</h3><div class="actions"><button class="btn light" onclick="showTab('surat')">Formulir surat</button><button class="btn light" onclick="showTab('ronda')">Jadwal ronda</button><button class="btn light" onclick="showTab('bansos')">Ringkasan bansos</button></div><p class="muted" style="margin-top:13px">Tidak memerlukan akun untuk mencoba simulasi.</p></div>
+ </div>
+</section>
+<section id="surat" class="panel">
+ <h2>Permohonan Surat Digital</h2><div class="notice">Isi contoh data untuk mencoba alur. Jangan gunakan NIK atau dokumen identitas asli pada prototipe ini. Permohonan tidak dikirim ke kantor desa.</div>
+ <div class="box"><form id="formSurat">
+  <div class="field"><label>Nama pemohon (contoh)</label><input name="nama" placeholder="Nama lengkap" required></div>
+  <div class="field"><label>Nomor WhatsApp (opsional)</label><input name="kontak" placeholder="08xxxxxxxxxx"></div>
+  <div class="field"><label>Jenis surat</label><select name="jenis"><option>Surat Pengantar</option><option>Surat Keterangan Domisili</option><option>Surat Keterangan Usaha</option><option>Surat Keterangan Tidak Mampu</option><option>Surat Keterangan Lainnya</option></select></div>
+  <div class="field"><label>Keperluan</label><input name="keperluan" placeholder="Contoh: persyaratan administrasi" required></div>
+  <div class="field full"><label>Catatan tambahan (opsional)</label><textarea name="catatan" placeholder="Tulis keterangan singkat"></textarea></div>
+  <div class="full"><button class="btn primary">Kirim simulasi permohonan</button></div>
+ </form><div id="suratSuccess" class="success"></div></div>
+ <div class="box" style="margin-top:14px"><h3>Permohonan pada perangkat ini</h3><div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nama</th><th>Jenis surat</th><th>Status</th></tr></thead><tbody id="tblSurat"></tbody></table></div></div>
+</section>
+<section id="apbdes" class="panel">
+ <div class="section-head"><div><h2>Informasi APBDes</h2><p>Contoh ringkasan anggaran — bukan data anggaran resmi</p></div><span class="pill">Simulasi 2026</span></div>
+ <div class="notice">Angka di bawah merupakan data ilustrasi. Ganti hanya dengan APBDes yang telah ditetapkan dan disahkan untuk dipublikasikan.</div>
+ <div class="grid">
+  <div class="card metric span-4"><small>Total pendapatan (contoh)</small><strong>Rp 1,2 M</strong></div>
+  <div class="card metric span-4"><small>Total belanja (contoh)</small><strong>Rp 1,18 M</strong></div>
+  <div class="card metric span-4"><small>Pembiayaan netto (contoh)</small><strong>Rp 20 jt</strong></div>
+  <div class="box span-12"><h3>Rincian ilustrasi APBDes</h3><div class="table-wrap"><table><thead><tr><th>Bidang / Kategori</th><th>Uraian</th><th>Nilai contoh</th></tr></thead><tbody>
+   <tr><td>Pendapatan</td><td>Pendapatan transfer dan pendapatan desa</td><td>Rp 1.200.000.000</td></tr>
+   <tr><td>Belanja</td><td>Penyelenggaraan pemerintahan desa</td><td>Rp 420.000.000</td></tr>
+   <tr><td>Belanja</td><td>Pembangunan dan infrastruktur</td><td>Rp 480.000.000</td></tr>
+   <tr><td>Belanja</td><td>Pembinaan kemasyarakatan</td><td>Rp 90.000.000</td></tr>
+   <tr><td>Belanja</td><td>Pemberdayaan masyarakat</td><td>Rp 110.000.000</td></tr>
+   <tr><td>Belanja</td><td>Penanggulangan bencana / keadaan mendesak</td><td>Rp 80.000.000</td></tr>
+  </tbody></table></div></div>
+ </div>
+</section>
+<section id="ronda" class="panel">
+ <h2>Jadwal Ronda Lingkungan</h2><p class="muted">Jadwal contoh dapat ditambahkan untuk simulasi. Sesuaikan dengan kesepakatan warga dan RT/RW.</p>
+ <div class="box"><form id="formRonda">
+  <div class="field"><label>Tanggal</label><input type="date" name="tanggal" required></div>
+  <div class="field"><label>Wilayah</label><input name="wilayah" placeholder="Contoh: RW 01 / Dusun 1" required></div>
+  <div class="field"><label>Regu / petugas</label><input name="regu" placeholder="Contoh: Regu A" required></div>
+  <div class="field"><label>Waktu ronda</label><input name="jam" placeholder="22.00–04.00" required></div>
+  <div class="full"><button class="btn primary">Tambah jadwal simulasi</button></div>
+ </form></div>
+ <div class="box" style="margin-top:14px"><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Wilayah</th><th>Regu</th><th>Waktu</th><th></th></tr></thead><tbody id="tblRonda"></tbody></table></div></div>
+</section>
+<section id="bansos" class="panel">
+ <h2>Informasi Program Bantuan Sosial</h2>
+ <div class="notice"><b>Perlindungan data warga:</b> Portal publik hanya menampilkan jenis program dan ringkasan umum. Nama penerima, NIK, nomor KK, alamat rinci, dan kondisi keluarga tidak boleh dibuka untuk umum.</div>
+ <div class="grid">
+  <div class="box span-4"><h3>PKH</h3><p class="muted">Program bantuan bersyarat bagi keluarga yang memenuhi kriteria sesuai ketentuan.</p><span class="pill">Informasi program</span></div>
+  <div class="box span-4"><h3>BPNT / Sembako</h3><p class="muted">Bantuan pangan bagi keluarga penerima manfaat sesuai data dan ketentuan yang berlaku.</p><span class="pill">Informasi program</span></div>
+  <div class="box span-4"><h3>BLT Dana Desa</h3><p class="muted">Bantuan yang penetapan penerimanya mengikuti regulasi dan musyawarah sesuai ketentuan.</p><span class="pill">Informasi program</span></div>
+  <div class="box span-12"><h3>Transparansi tanpa membuka data pribadi</h3><p>Pengumuman publik dapat memuat jumlah penerima per program atau rekap per wilayah dalam bentuk agregat setelah diverifikasi. Daftar nama dan dokumen verifikasi hanya dapat diakses petugas berwenang melalui sistem privat.</p><p class="muted">Jumlah penerima tidak ditampilkan karena belum ada data resmi yang dimasukkan.</p></div>
+ </div>
+</section>
+<section id="lacak" class="panel">
+ <h2>Lacak Permohonan Surat</h2><div class="box"><p class="muted">Masukkan kode simulasi yang muncul setelah mengajukan permohonan.</p><form id="formLacak"><div class="field full"><label>Kode permohonan</label><input name="kode" placeholder="Contoh: SIM-123456" required></div><div class="full"><button class="btn primary">Periksa status</button></div></form><div id="hasilLacak" class="success"></div></div>
+</section>
+</main>
+<footer><div class="wrap">SIMDESA Bantarsari · Prototipe publik · Data simulasi tersimpan lokal pada browser ini.</div></footer>
+<script>
+const K={surat:'simdesa2_surat',ronda:'simdesa2_ronda'};
+const get=k=>JSON.parse(localStorage.getItem(K[k])||'[]');
+const put=(k,v)=>{localStorage.setItem(K[k],JSON.stringify(v));render()};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showTab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));document.getElementById(id).classList.add('active');window.scrollTo({top:document.querySelector('nav').offsetTop-8,behavior:'smooth'})}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+document.getElementById('formSurat').addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const kode='SIM-'+Math.floor(100000+Math.random()*900000);put('surat',[...get('surat'),{...d,kode,status:'Diterima (simulasi)',waktu:new Date().toISOString()}]);const s=document.getElementById('suratSuccess');s.style.display='block';s.innerHTML='Permohonan simulasi tercatat. Kode pelacakan Anda: <b>'+kode+'</b>. Simpan kode ini untuk mencoba menu Lacak Permohonan.';e.target.reset()});
+document.getElementById('formRonda').addEventListener('submit',e=>{e.preventDefault();put('ronda',[...get('ronda'),{...Object.fromEntries(new FormData(e.target)),id:Date.now()}]);e.target.reset()});
+document.getElementById('formLacak').addEventListener('submit',e=>{e.preventDefault();const kode=new FormData(e.target).get('kode').trim().toUpperCase();const x=get('surat').find(z=>z.kode===kode);const s=document.getElementById('hasilLacak');s.style.display='block';s.textContent=x?`Kode ${x.kode} · ${x.jenis} · Status: ${x.status}`:'Kode tidak ditemukan pada browser ini. Pastikan kode benar dan gunakan perangkat/browser yang sama.'});
+function removeItem(k,id){put(k,get(k).filter(x=>x.id!==id))}
+function render(){const s=get('surat'),r=get('ronda');document.getElementById('mSurat').textContent=s.length;document.getElementById('mApb').textContent=6;document.getElementById('mRonda').textContent=r.length;document.getElementById('tblSurat').innerHTML=s.map(x=>`<tr><td><b>${esc(x.kode)}</b></td><td>${esc(x.nama)}</td><td>${esc(x.jenis)}</td><td><span class="pill">${esc(x.status)}</span></td></tr>`).join('')||'<tr><td colspan="4" class="empty">Belum ada permohonan simulasi</td></tr>';document.getElementById('tblRonda').innerHTML=r.map(x=>`<tr><td>${esc(x.tanggal)}</td><td>${esc(x.wilayah)}</td><td>${esc(x.regu)}</td><td>${esc(x.jam)}</td><td><button class="btn small" onclick="removeItem('ronda',${x.id})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada jadwal. Tambahkan jadwal simulasi di atas.</td></tr>'}
+render();
+</script>
+</body></html>
